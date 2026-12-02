@@ -1,0 +1,82 @@
+@startuml
+title Spliit Starter - Existing Application Architecture
+left to right direction
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "User" as User
+
+package "Browser" {
+  component "Next.js-rendered UI\nApp Router pages and layouts" as UI
+  component "React client components\nforms, lists, dialogs" as ClientUI
+  component "tRPC React client\n+ TanStack Query" as TRPCClient
+  UI --> ClientUI
+  ClientUI --> TRPCClient : typed queries / mutations
+}
+
+package "Next.js application (src/app)" {
+  component "App Router / Server Components\npage.tsx, layout.tsx" as AppRouter
+  component "tRPC HTTP route\n/api/trpc/[trpc]/route.ts" as TRPCRoute
+  component "Other route handlers\nhealth, cron, S3 upload" as OtherRoutes
+}
+
+package "Application and domain layer (src)" {
+  component "Root tRPC router\n_app.ts" as RootTRPC
+  component "Groups router\ncreate, update, get, list, delete" as GroupsRouter
+  component "Expense procedures\ncreate, update, get, list, delete" as ExpenseProcedures
+  component "Categories router\nlist" as CategoriesRouter
+  component "Application data services\nsrc/lib/api.ts" as ApiServices
+  component "Domain calculations\nbalances, shares, recurrence, currency" as Domain
+  component "Validation and shared schemas\nsrc/lib/schemas.ts" as Validation
+}
+
+package "Persistence" {
+  component "Prisma Client\nsrc/lib/prisma.ts" as PrismaClient
+  component "PostgreSQL driver adapter\n@prisma/adapter-pg" as PgAdapter
+  database "PostgreSQL database" as DB
+}
+
+cloud "S3-compatible object storage\n(optional expense documents)" as S3
+cloud "OpenAI API\n(optional receipt/category extraction)" as OpenAI
+
+User --> UI
+TRPCClient --> TRPCRoute : HTTP GET / POST
+AppRouter --> ApiServices : server-side data access
+TRPCRoute --> RootTRPC : fetch adapter + context
+RootTRPC --> GroupsRouter
+RootTRPC --> CategoriesRouter
+GroupsRouter --> ExpenseProcedures
+GroupsRouter --> ApiServices
+ExpenseProcedures --> Validation
+ExpenseProcedures --> ApiServices
+CategoriesRouter --> ApiServices
+ApiServices --> Domain
+ApiServices --> PrismaClient
+PrismaClient --> PgAdapter
+PgAdapter --> DB
+OtherRoutes --> S3 : upload route when enabled
+AppRouter ..> OpenAI : optional server-side extraction
+OtherRoutes ..> ApiServices : cron / health use cases
+
+note right of TRPCRoute
+  tRPC is the typed API boundary for
+  browser-originated data operations.
+  The fetch adapter builds context and
+  dispatches to the root router.
+end note
+
+note bottom of DB
+  Existing persistence model is defined
+  in prisma/schema.prisma.
+  Expense Tags are NOT present yet.
+end note
+
+note bottom of UI
+  The application uses Next.js App Router,
+  React, TypeScript, and Tailwind/shadcn UI.
+  Server-rendered routes and client components
+  coexist in the same application.
+end note
+
+@enduml
