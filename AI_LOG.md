@@ -45,6 +45,17 @@ The analysis identified the existing architecture and recommended keeping tags s
 
 Planning only. No application source code, Prisma schema, or migrations have been changed for F4. The proposed tag limits and filter behavior require student review before implementation.
 
+### Existing-system UML documentation
+
+AI assistance inspected the current `prisma/schema.prisma`, Next.js root layout, tRPC HTTP route, tRPC root/groups/categories routers, Prisma client/driver adapter, and shared application data services. Based on those source files, it created:
+
+- `design/final/architecture.puml` — existing browser, Next.js App Router, tRPC, application/domain, Prisma, PostgreSQL, and optional integration boundaries.
+- `design/final/data-model.puml` — current Prisma entities, scalar fields, enums, and declared relationships.
+
+Both diagrams describe the starter application before F4 Expense Tags. The data-model diagram intentionally records that Activity's participant/expense identifiers and RecurringExpenseLink.groupId are scalar fields without declared Prisma relations. It also calls out the existing Expense.recurringExpenseLinkId scalar separately from the actual currentFrameExpenseId relation.
+
+The files were committed to `feature/zuhair85-final`. They have been fetched back from GitHub to confirm their saved contents. A rendered PlantUML validation has not yet been run; review/render the diagrams in the Codespace before treating their visual layout as final.
+
 ## Future entries
 
 For each AI-assisted implementation session, record:
