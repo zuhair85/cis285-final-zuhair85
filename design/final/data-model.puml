@@ -1,4 +1,4 @@
-@startuml
+@startuml data_model
 title Spliit Starter - Existing Prisma Data Model
 hide methods
 skinparam classAttributeIconSize 0
