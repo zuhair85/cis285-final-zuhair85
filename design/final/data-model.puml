@@ -1,0 +1,150 @@
+@startuml data_model
+title Spliit Starter - Existing Prisma Data Model
+hide methods
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+
+class Group {
+  +id: String <<PK>>
+  name: String
+  information: String?
+  currency: String = "$"
+  currencyCode: String?
+  createdAt: DateTime
+  deleteAt: DateTime?
+}
+
+class Participant {
+  +id: String <<PK>>
+  name: String
+  groupId: String <<FK>>
+}
+
+class Category {
+  +id: Int <<PK, autoincrement>>
+  grouping: String
+  name: String
+}
+
+class Expense {
+  +id: String <<PK>>
+  groupId: String <<FK>>
+  expenseDate: DateTime = CURRENT_DATE
+  title: String
+  categoryId: Int = 0 <<FK>>
+  amount: Int
+  originalAmount: Int?
+  originalCurrency: String?
+  conversionRate: Decimal?
+  paidById: String <<FK>>
+  isReimbursement: Boolean = false
+  splitMode: SplitMode = EVENLY
+  createdAt: DateTime
+  notes: String?
+  tags: String[] = []
+  recurrenceRule: RecurrenceRule? = NONE
+  recurringExpenseLinkId: String?
+}
+
+class ExpensePaidFor {
+  expenseId: String <<PK, FK>>
+  participantId: String <<PK, FK>>
+  shares: Int = 1
+}
+
+class ExpenseDocument {
+  +id: String <<PK>>
+  url: String
+  width: Int
+  height: Int
+  expenseId: String? <<FK>>
+}
+
+class RecurringExpenseLink {
+  +id: String <<PK>>
+  groupId: String
+  currentFrameExpenseId: String <<FK, UNIQUE>>
+  nextExpenseCreatedAt: DateTime?
+  nextExpenseDate: DateTime
+  anchorDay: Int?
+}
+
+class Activity {
+  +id: String <<PK>>
+  groupId: String <<FK>>
+  time: DateTime
+  activityType: ActivityType
+  participantId: String?
+  expenseId: String?
+  data: String?
+}
+
+enum SplitMode {
+  EVENLY
+  BY_SHARES
+  BY_PERCENTAGE
+  BY_AMOUNT
+}
+
+enum RecurrenceRule {
+  NONE
+  DAILY
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+enum ActivityType {
+  UPDATE_GROUP
+  CREATE_EXPENSE
+  UPDATE_EXPENSE
+  DELETE_EXPENSE
+  SCHEDULE_GROUP_DELETION
+  RESTORE_GROUP
+}
+
+Group "1" *-- "0..*" Participant : participants
+Group "1" *-- "0..*" Expense : expenses
+Group "1" *-- "0..*" Activity : activities
+
+Participant "1" <-- "0..*" Expense : paidBy
+Expense "1" *-- "0..*" ExpensePaidFor : paidFor
+Participant "1" <-- "0..*" ExpensePaidFor : participant
+Category "0..1" <-- "0..*" Expense : category
+Expense "1" -- "0..*" ExpenseDocument : documents
+Expense "1" -- "0..1" RecurringExpenseLink : recurringExpenseLink
+
+Expense ..> SplitMode
+Expense ..> RecurrenceRule
+Activity ..> ActivityType
+
+note right of Expense
+  amount and originalAmount are stored
+  as Int minor currency units.
+  category is optional in the Prisma relation.
+  The scalar recurringExpenseLinkId is
+  present in the schema but is not the FK
+  used by the currentFrameExpense relation.
+end note
+
+note right of Activity
+  participantId and expenseId are scalar
+  identifiers only in the current Prisma
+  schema; no Prisma relations are declared
+  from Activity to Participant or Expense.
+end note
+
+note bottom of RecurringExpenseLink
+  currentFrameExpenseId is unique, creating
+  the one-to-one relation to its current Expense.
+  groupId is a scalar field without a declared
+  Prisma relation to Group.
+end note
+
+note bottom of Category
+  Expense.categoryId defaults to 0 in the
+  current schema. The relation is optional.
+end note
+
+@enduml

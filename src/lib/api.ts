@@ -108,6 +108,7 @@ export async function createExpense(
         },
       },
       notes: expenseFormValues.notes,
+      tags: expenseFormValues.tags,
     },
   })
 }
@@ -350,6 +351,7 @@ export async function updateExpense(
           })),
       },
       notes: expenseFormValues.notes,
+      tags: expenseFormValues.tags,
     },
   })
 }
@@ -409,7 +411,7 @@ export async function getCategories() {
 
 export async function getGroupExpenses(
   groupId: string,
-  options?: { offset?: number; length?: number; filter?: string },
+  options?: { offset?: number; length?: number; filter?: string; tag?: string },
 ) {
   await createRecurringExpenses()
 
@@ -433,6 +435,7 @@ export async function getGroupExpenses(
       splitMode: true,
       recurrenceRule: true,
       title: true,
+      tags: true,
       _count: { select: { documents: true } },
     },
     where: {
@@ -444,6 +447,7 @@ export async function getGroupExpenses(
             { notes: { contains: options.filter, mode: 'insensitive' } },
           ]
         : undefined,
+      tags: options?.tag ? { has: options.tag.trim() } : undefined,
     },
     orderBy: [{ expenseDate: 'desc' }, { createdAt: 'desc' }],
     skip: options && options.offset,

@@ -61,6 +61,7 @@ export function ExpenseCard({
 }: Props) {
   const router = useRouter()
   const locale = useLocale() as Locale
+  const t = useTranslations('ExpenseCard')
 
   const originalAmount =
     expense.originalAmount != null &&
@@ -100,6 +101,21 @@ export function ExpenseCard({
         <div className="text-xs text-muted-foreground">
           <ActiveUserBalance {...{ groupId, currency, expense }} />
         </div>
+        {expense.tags.length > 0 && (
+          <div
+            className="mt-2 flex flex-wrap gap-1"
+            aria-label={t('tagsLabel')}
+          >
+            {expense.tags.map((tag) => (
+              <span
+                key={tag}
+                className="rounded-md bg-secondary px-1.5 py-0.5 text-xs text-secondary-foreground"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
       <div className="flex flex-col justify-between items-end">
         <div

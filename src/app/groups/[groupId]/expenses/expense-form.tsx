@@ -247,6 +247,7 @@ export function ExpenseForm({
           isReimbursement: expense.isReimbursement,
           documents: expense.documents,
           notes: expense.notes ?? '',
+          tags: expense.tags ?? [],
           recurrenceRule: expense.recurrenceRule ?? undefined,
         }
       : isRepayment
@@ -277,6 +278,7 @@ export function ExpenseForm({
             saveDefaultSplittingOptions: false,
             documents: [],
             notes: '',
+            tags: [],
             recurrenceRule: RecurrenceRule.NONE,
           }
         : {
@@ -308,6 +310,7 @@ export function ExpenseForm({
                 ]
               : [],
             notes: '',
+            tags: [],
             recurrenceRule: RecurrenceRule.NONE,
           },
   })
@@ -888,6 +891,39 @@ export function ExpenseForm({
               )}
             />
 
+            <FormField
+              control={form.control}
+              name="tags"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('tagsField.label')}</FormLabel>
+                  <FormControl>
+                    <Input
+                      value={field.value?.join(', ') ?? ''}
+                      onChange={(event) =>
+                        field.onChange(
+                          event.target.value === ''
+                            ? []
+                            : event.target.value
+                                .split(',')
+                                .map((tag) => tag.trim()),
+                        )
+                      }
+                      placeholder={t('tagsField.placeholder')}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    {t('tagsField.description')}
+                  </FormDescription>
+                  {field.value?.map((_, index) => (
+                    <FormFieldScope key={index} name={`tags.${index}`}>
+                      <FormMessage />
+                    </FormFieldScope>
+                  ))}
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <FormField
               control={form.control}
               name="amount"

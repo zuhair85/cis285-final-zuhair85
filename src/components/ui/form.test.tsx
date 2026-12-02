@@ -11,6 +11,7 @@ import '@testing-library/jest-dom'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { useForm } from 'react-hook-form'
 import * as z from 'zod'
+import { expenseTagsSchema } from '@/lib/schemas'
 
 // next-intl is ESM-only, which Jest does not transform inside node_modules.
 // FormMessage only looks a message up and formats it, so stand that one hook
@@ -173,4 +174,74 @@ it('keeps the array field pristine when its rows are only scoped', async () => {
   expect(dirtyFields).toHaveTextContent('{"title":true}')
   fireEvent.change(title, { target: { value: 'Dinner' } })
   expect(dirtyFields).toHaveTextContent('{}')
+})
+
+const tagsSchema = z.object({ tags: expenseTagsSchema })
+
+function TagsTestForm({ tags }: { tags: string[] }) {
+  const form = useForm<z.input<typeof tagsSchema>, any, z.output<typeof tagsSchema>>({
+    resolver: zodResolver(tagsSchema),
+    defaultValues: { tags },
+  })
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(() => {})}>
+        <FormField
+          control={form.control}
+          name="tags"
+          render={({ field }) => (
+            <FormItem>
+              <FormControl>
+                <input
+                  aria-label="Tags"
+                  value={field.value.join(', ')}
+                  onChange={(event) =>
+                    field.onChange(
+                      event.target.value === ''
+                        ? []
+                        : event.target.value.split(',').map((tag) => tag.trim()),
+                    )
+                  }
+                />
+              </FormControl>
+              {field.value.map((_, index) => (
+                <FormFieldScope key={index} name={`tags.${index}`}>
+                  <FormMessage />
+                </FormFieldScope>
+              ))}
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <button type="submit">Save</button>
+      </form>
+    </Form>
+  )
+}
+
+it('displays an error for an overlong individual tag', async () => {
+  render(<TagsTestForm tags={['x'.repeat(31)]} />)
+
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+  expect(
+    await screen.findByText('Enter at most 30 characters per tag.'),
+  ).toBeVisible()
+})
+
+it('displays an error for a blank individual tag', async () => {
+  render(<TagsTestForm tags={['']} />)
+
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+  expect(await screen.findByText('Tags cannot be blank.')).toBeVisible()
+})
+
+it('continues to display the parent-level error above ten tags', async () => {
+  render(<TagsTestForm tags={Array.from({ length: 11 }, (_, i) => `tag${i}`)} />)
+
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+  expect(await screen.findByText('Enter at most 10 tags.')).toBeVisible()
 })

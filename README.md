@@ -1,3 +1,25 @@
+# CIS 285 Final Project
+
+**Student:** Zuhair Kabir
+
+**Selected feature:** F4 — Expense Tags
+
+Expenses can have up to 10 free-text tags, with up to 30 characters per tag. Tags remain separate from categories, appear on expense cards, and can be used to filter the group expense list by one exact tag. Tag filtering can be combined with title and notes search.
+
+## How to try it
+
+1. After the feature is merged, create a fresh GitHub Codespace on the `main` branch.
+2. Wait for Codespace setup to finish.
+3. Open forwarded port 3000.
+4. Visit `/groups/final-demo`.
+5. Create or edit an expense, add comma-separated tags, and test tag filtering.
+
+See the [F4 feature plan](docs/final/feature-plan.md) for requirements and verification results.
+
+**Pull request:** [Add F4 Expense Tags (#1)](https://github.com/zuhair85/cis285-final-zuhair85/pull/1)
+
+**Original project:** [Spliit](https://github.com/spliit-app/spliit), by Sebastien Castiel and contributors.
+
 # CIS 285 Final Project Starter (Spliit)
 
 This repository is the **starter template** for the CIS 285 Software Engineering Tools final project at the University of Michigan–Dearborn. It contains [Spliit](https://github.com/spliit-app/spliit) (MIT License, by Sebastien Castiel and contributors), copied from upstream commit [`f293974`](https://github.com/spliit-app/spliit/commit/f293974bb3f0da063c1ced76a4abeb48eddee1e3) (Nov 12, 2026), plus a dev container set up for GitHub Codespaces.
@@ -61,6 +83,7 @@ Spliit is a free and open source alternative to Splitwise. You can either use th
 - [x] Tell the application who you are when opening a group [(#7)](https://github.com/spliit-app/spliit/issues/7)
 - [x] Assign a category to expenses [(#35)](https://github.com/spliit-app/spliit/issues/35)
 - [x] Search for expenses in a group [(#51)](https://github.com/spliit-app/spliit/issues/51)
+- [x] Add free-text tags to expenses and filter a group by one tag
 - [x] Upload and attach images to expenses [(#63)](https://github.com/spliit-app/spliit/issues/63)
 - [x] Create expense by scanning a receipt [(#23)](https://github.com/spliit-app/spliit/issues/23)
 
@@ -111,6 +134,17 @@ Here is the current state of translation:
 3. Copy the file `.env.example` as `.env`
 4. Run `npm install` to install dependencies. This will also apply database migrations and update Prisma Client.
 5. Run `npm run dev` to start the development server
+
+### Expense tags and demo data
+
+Expenses support up to 10 free-text tags (30 characters each), separate from
+their category. Search by title or notes can be combined with the single-tag
+filter on the group expense list. Clear the tag filter to show all matching
+expenses again.
+
+Run `npm run seed:demo` after the database is ready to create or update the
+`final-demo` group, its three participants, and three tagged sample expenses.
+The seed uses stable IDs and can be run more than once.
 
 ## End-to-end tests
 

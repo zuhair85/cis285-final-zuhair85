@@ -2,6 +2,7 @@
 
 import { ExpenseCard } from '@/app/groups/[groupId]/expenses/expense-card'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { SearchBar } from '@/components/ui/search-bar'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -25,8 +26,10 @@ export function ExpenseList() {
   const { groupId, group } = useCurrentGroup()
   const [searchText, setSearchText] = useState('')
   const [debouncedSearchText] = useDebounce(searchText, 300)
+  const [tagText, setTagText] = useState('')
 
   const participants = group?.participants
+  const t = useTranslations('Expenses')
 
   useEffect(() => {
     if (!participants) return
@@ -55,9 +58,25 @@ export function ExpenseList() {
         maxLength={200}
         onValueChange={(value) => setSearchText(value)}
       />
+      <div className="flex items-center gap-2 px-4 sm:px-6 pb-3">
+        <Input
+          className="min-w-0 flex-1"
+          aria-label={t('tagFilterLabel')}
+          placeholder={t('tagFilterPlaceholder')}
+          maxLength={30}
+          value={tagText}
+          onChange={(event) => setTagText(event.target.value)}
+        />
+        {tagText && (
+          <Button variant="outline" size="sm" onClick={() => setTagText('')}>
+            {t('clearTagFilter')}
+          </Button>
+        )}
+      </div>
       <ExpenseListForSearch
         groupId={groupId}
         searchText={debouncedSearchText}
+        tag={tagText.trim()}
       />
     </>
   )
@@ -66,9 +85,11 @@ export function ExpenseList() {
 const ExpenseListForSearch = ({
   groupId,
   searchText,
+  tag,
 }: {
   groupId: string
   searchText: string
+  tag: string
 }) => {
   const utils = trpc.useUtils()
   const { group } = useCurrentGroup()
@@ -89,7 +110,7 @@ const ExpenseListForSearch = ({
     isLoading: expensesAreLoading,
     fetchNextPage,
   } = trpc.groups.expenses.list.useInfiniteQuery(
-    { groupId, limit: PAGE_SIZE, filter: searchText },
+    { groupId, limit: PAGE_SIZE, filter: searchText, tag: tag || undefined },
     { getNextPageParam: ({ nextCursor }) => nextCursor },
   )
   // Memoised so the bucketing below is only redone when a page arrives, not on
@@ -117,7 +138,7 @@ const ExpenseListForSearch = ({
   if (expenses.length === 0)
     return (
       <p className="px-6 text-sm py-6">
-        {t('noExpenses')}{' '}
+        {tag ? t('noMatchingExpenses') : t('noExpenses')}{' '}
         <Button variant="link" asChild className="-m-4">
           <Link href={`/groups/${groupId}/expenses/create`}>
             {t('createFirst')}

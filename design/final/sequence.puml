@@ -1,0 +1,52 @@
+@startuml
+title F4 — Add, Edit, Display, and Filter Expense Tags
+
+actor "Group member" as User
+participant "Expense form / list UI" as UI
+participant "tRPC expense router" as Router
+participant "Zod expense schema" as Schema
+participant "Expense API" as API
+database "PostgreSQL via Prisma" as DB
+
+== Create or edit an expense ==
+User -> UI: Open create or edit expense form
+UI -> UI: Load existing tags (edit only)
+User -> UI: Enter or change tags
+User -> UI: Save expense
+UI -> Router: create or update expense(values)
+Router -> Schema: Validate expenseFormSchema
+Schema --> Router: Validated values or validation errors
+
+alt Invalid tag input
+  Router --> UI: Validation error
+  UI --> User: Show field validation message
+else Valid tag input
+  Router -> API: createExpense / updateExpense(values)
+  API -> DB: Insert or update Expense.tags
+  DB --> API: Saved expense
+  API --> Router: Saved expense
+  Router --> UI: Mutation success
+  UI --> User: Show updated expense state
+end
+
+== Display expenses ==
+User -> UI: Open group expense list
+UI -> Router: groups.expenses.list(groupId, search, tagFilter?)
+Router -> API: getGroupExpenses(options)
+API -> DB: Select group expenses and tags
+Apply text search and optional tag match
+DB --> API: Matching expenses with tags
+API --> Router: Expense list
+Router --> UI: Paginated expenses
+UI --> User: Render expense cards and tag labels
+
+== Filter by one tag ==
+User -> UI: Enter/select one tag filter
+UI -> Router: Refetch list with tagFilter
+Router -> API: getGroupExpenses(tagFilter)
+API -> DB: Query matching expenses in this group
+DB --> API: Matching expenses
+API --> Router: Filtered expense list
+Router --> UI: Filtered page(s)
+UI --> User: Display matching expenses
+@enduml
