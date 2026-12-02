@@ -54,7 +54,16 @@ AI assistance inspected the current `prisma/schema.prisma`, Next.js root layout,
 
 Both diagrams describe the starter application before F4 Expense Tags. The data-model diagram intentionally records that Activity's participant/expense identifiers and RecurringExpenseLink.groupId are scalar fields without declared Prisma relations. It also calls out the existing Expense.recurringExpenseLinkId scalar separately from the actual currentFrameExpenseId relation.
 
-The files were committed to `feature/zuhair85-final`. They have been fetched back from GitHub to confirm their saved contents. A rendered PlantUML validation has not yet been run; review/render the diagrams in the Codespace before treating their visual layout as final.
+The files were committed to `feature/zuhair85-final` and fetched back from GitHub to confirm their saved contents.
+
+### UML rendering and visual review
+
+- The student reported that PlantUML previews did not open/render. In the Codespace, `java -version` and `dot -V` initially returned `command not found`.
+- The student installed the local rendering dependencies with `sudo apt-get install -y default-jre graphviz`. The student confirmed that PlantUML preview then worked. This was a Codespace-local installation; the repository's `.devcontainer/` configuration was not changed.
+- The student reviewed the Architecture diagram and said it looked good.
+- During review of the Data Model diagram, the student confirmed that `Group.createdAt`, `Expense.createdAt`, and `Activity.time` existed in the source but were not visible in the rendered output. The diagram was adjusted to show these timestamp attributes without the `now()` default expressions. The Prisma schema and its defaults were not changed.
+- The student subsequently shared a refreshed PlantUML preview screenshot. All three timestamp attributes were visible: `Group.createdAt: DateTime`, `Expense.createdAt: DateTime`, and `Activity.time: DateTime`.
+- The student-reviewed Architecture and Data Model diagrams are visually accepted at this baseline stage. This review does not validate the diagrams against future F4 changes; the Data Model must be updated after the tags field is implemented.
 
 ## Future entries
 
