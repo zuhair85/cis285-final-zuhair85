@@ -8,10 +8,10 @@ skinparam linetype ortho
 class Group {
   +id: String <<PK>>
   name: String
-  information: String? 
+  information: String?
   currency: String = "$"
   currencyCode: String?
-  createdAt: DateTime = now()
+  createdAt: DateTime
   deleteAt: DateTime?
 }
 
@@ -40,7 +40,7 @@ class Expense {
   paidById: String <<FK>>
   isReimbursement: Boolean = false
   splitMode: SplitMode = EVENLY
-  createdAt: DateTime = now()
+  createdAt: DateTime
   notes: String?
   recurrenceRule: RecurrenceRule? = NONE
   recurringExpenseLinkId: String?
@@ -72,7 +72,7 @@ class RecurringExpenseLink {
 class Activity {
   +id: String <<PK>>
   groupId: String <<FK>>
-  time: DateTime = now()
+  time: DateTime
   activityType: ActivityType
   participantId: String?
   expenseId: String?
