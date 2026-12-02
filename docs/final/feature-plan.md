@@ -12,20 +12,41 @@ Allow a group member to attach multiple free-text tags to an expense, see those 
 
 Examples: an expense may remain in the **Food** category while carrying tags such as `Trip`, `Work`, or `Client dinner`.
 
-## 2. Existing application architecture
+## 2. Existing system analysis
+
+### 2.1 Architecture diagram explanation
+
+The current application architecture is documented in [`design/final/architecture.puml`](../../design/final/architecture.puml). The diagram shows the existing Spliit application as a browser-based Next.js App Router application. The browser UI is composed of Next.js-rendered routes and React client components; client components use the typed tRPC React client and TanStack Query to call the tRPC HTTP route at `/api/trpc/[trpc]`. The route uses the tRPC fetch adapter and context to dispatch requests through the root router in `src/trpc/routers/_app.ts`, which composes feature routers such as groups and categories. Expense procedures call shared application data services in `src/lib/api.ts`; validation is defined through shared Zod schemas in `src/lib/schemas.ts`. The shared services use the Prisma Client configured in `src/lib/prisma.ts`, with the PostgreSQL driver adapter, to persist application data in PostgreSQL. The diagram also identifies other route handlers and optional integrations separately from the main expense request path. This is a current-state architecture diagram: it describes the starter application before F4 is implemented.
+
+### 2.2 Data model diagram explanation
+
+The current Prisma data model is documented in [`design/final/data-model.puml`](../../design/final/data-model.puml), based on `prisma/schema.prisma`. It includes the eight existing models: `Group`, `Participant`, `Category`, `Expense`, `ExpensePaidFor`, `ExpenseDocument`, `RecurringExpenseLink`, and `Activity`, together with the `SplitMode`, `RecurrenceRule`, and `ActivityType` enums. The diagram shows the declared Prisma relations and their multiplicities, including a group's participants and expenses, the expense payer, the `ExpensePaidFor` join model, optional category relation, expense documents, and the recurring-expense link. It also distinguishes scalar identifiers from declared relations: `Activity.participantId` and `Activity.expenseId` are scalar fields without Prisma relations, and `RecurringExpenseLink.groupId` is also a scalar field without a declared Group relation. The existing `Expense.recurringExpenseLinkId` scalar is not the foreign key for the current-frame relation; that relation uses the unique `RecurringExpenseLink.currentFrameExpenseId`. The diagram reflects the starter schema before F4 and does not yet include tags.
+
+### 2.3 Trace of an existing add-expense request
+
+The existing add-expense flow uses the shared expense form and the established tRPC/API path:
+
+1. The user enters expense details in `src/app/groups/[groupId]/expenses/expense-form.tsx`. The shared form uses React Hook Form with `expenseFormSchema` and submits its parsed values through the supplied `onSubmit` callback.
+2. The create-expense caller invokes the groups expense create mutation. The server-side procedure is `src/trpc/routers/groups/expenses/create.procedure.ts`; it validates the request envelope with Zod and validates `expenseFormValues` using the shared `expenseFormSchema` imported from `src/lib/schemas.ts`.
+3. The create procedure calls `createExpense` from `src/lib/api.ts`, passing the validated form values, group ID, optional participant ID, and optional pre-generated expense ID.
+4. `createExpense` checks that the group exists and that the payer and paid-for participants belong to the group. It then calls Prisma's `expense.create` to persist the expense and its related paid-for rows and documents. The Prisma model and database mapping are defined in `prisma/schema.prisma` and the PostgreSQL database.
+5. The procedure returns the created expense ID to the caller. This flow is the existing baseline that F4 will extend; tag input must pass through the same validation and persistence path rather than introducing a separate expense-creation mechanism.
+
+The corresponding edit path uses `src/trpc/routers/groups/expenses/update.procedure.ts` and `updateExpense` in `src/lib/api.ts`, with the same shared expense form schema.
+
+### 2.4 Existing files and behavior relevant to F4
 
 The starter application is a Next.js App Router application using React, TypeScript, Tailwind/shadcn UI, tRPC, Zod, Prisma 7, and PostgreSQL.
 
-The current-state diagrams are maintained in [`design/final/architecture.puml`](../../design/final/architecture.puml) and [`design/final/data-model.puml`](../../design/final/data-model.puml). They document the starter architecture and Prisma schema before F4 changes; update them only when the approved implementation changes those structures.
-
-The relevant existing flow is:
-
-1. The shared expense form in `src/app/groups/[groupId]/expenses/expense-form.tsx` validates form data with `expenseFormSchema`.
-2. Create and update tRPC procedures pass validated values to `createExpense` and `updateExpense` in `src/lib/api.ts`.
-3. `Expense` records are stored through Prisma. The current model has a single `categoryId` relation and no tag field.
-4. The expense-list query in `src/trpc/routers/groups/expenses/list.procedure.ts` calls `getGroupExpenses`.
-5. `getGroupExpenses` in `src/lib/api.ts` currently searches expense title and notes.
-6. `ExpenseCard` in `src/app/groups/[groupId]/expenses/expense-card.tsx` renders each expense.
+- `prisma/schema.prisma`: defines the existing `Expense` model. It has a single optional/predefined category relation through `categoryId`; it currently has no tags field.
+- `src/lib/schemas.ts`: defines `expenseFormSchema`, the shared Zod validation schema used by create and update.
+- `src/app/groups/[groupId]/expenses/expense-form.tsx`: shared create/edit expense form.
+- `src/trpc/routers/groups/expenses/create.procedure.ts` and `update.procedure.ts`: server-side create and update tRPC procedures.
+- `src/lib/api.ts`: contains `createExpense`, `updateExpense`, and `getGroupExpenses`, which handle persistence and expense retrieval.
+- `src/trpc/routers/groups/expenses/list.procedure.ts`: validates list input and passes list options to the data layer.
+- `src/app/groups/[groupId]/expenses/expense-list.tsx`: renders the group expense list and its existing search/pagination behavior.
+- `src/app/groups/[groupId]/expenses/expense-card.tsx`: renders an individual expense in the list.
+- `src/components/category-selector.tsx`: selects the existing predefined category; tags will remain a separate field and concept.
 
 This design extends those established paths rather than introducing a separate tagging subsystem.
 
