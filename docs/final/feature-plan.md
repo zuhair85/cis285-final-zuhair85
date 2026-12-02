@@ -16,6 +16,8 @@ Examples: an expense may remain in the **Food** category while carrying tags suc
 
 The starter application is a Next.js App Router application using React, TypeScript, Tailwind/shadcn UI, tRPC, Zod, Prisma 7, and PostgreSQL.
 
+The current-state diagrams are maintained in [`design/final/architecture.puml`](../../design/final/architecture.puml) and [`design/final/data-model.puml`](../../design/final/data-model.puml). They document the starter architecture and Prisma schema before F4 changes; update them only when the approved implementation changes those structures.
+
 The relevant existing flow is:
 
 1. The shared expense form in `src/app/groups/[groupId]/expenses/expense-form.tsx` validates form data with `expenseFormSchema`.
