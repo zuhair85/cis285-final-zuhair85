@@ -16,7 +16,7 @@ Expenses can have up to 10 free-text tags, with up to 30 characters per tag. Tag
 
 See the [F4 feature plan](docs/final/feature-plan.md) for requirements and verification results.
 
-**Pull request URL:** _Placeholder — add after the pull request is created._
+**Pull request:** [Add F4 Expense Tags (#1)](https://github.com/zuhair85/cis285-final-zuhair85/pull/1)
 
 **Original project:** [Spliit](https://github.com/spliit-app/spliit), by Sebastien Castiel and contributors.
 
