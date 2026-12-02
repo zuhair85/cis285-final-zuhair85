@@ -15,8 +15,9 @@ describe('expenseTagsSchema', () => {
 
   it('enforces the maximum of ten tags', () => {
     expect(
-      expenseTagsSchema.safeParse(Array.from({ length: 11 }, (_, i) => `tag${i}`))
-        .success,
+      expenseTagsSchema.safeParse(
+        Array.from({ length: 11 }, (_, i) => `tag${i}`),
+      ).success,
     ).toBe(false)
   })
 })

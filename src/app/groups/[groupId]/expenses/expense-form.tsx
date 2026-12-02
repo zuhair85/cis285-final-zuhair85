@@ -904,13 +904,17 @@ export function ExpenseForm({
                         field.onChange(
                           event.target.value === ''
                             ? []
-                            : event.target.value.split(',').map((tag) => tag.trim()),
+                            : event.target.value
+                                .split(',')
+                                .map((tag) => tag.trim()),
                         )
                       }
                       placeholder={t('tagsField.placeholder')}
                     />
                   </FormControl>
-                  <FormDescription>{t('tagsField.description')}</FormDescription>
+                  <FormDescription>
+                    {t('tagsField.description')}
+                  </FormDescription>
                   {field.value?.map((_, index) => (
                     <FormFieldScope key={index} name={`tags.${index}`}>
                       <FormMessage />

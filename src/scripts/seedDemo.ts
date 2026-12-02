@@ -1,5 +1,4 @@
 import 'dotenv/config'
-
 import { prisma } from '@/lib/prisma'
 
 const demoGroup = {
@@ -22,7 +21,11 @@ async function seedDemo() {
       ...demoGroup,
       participants: { create: participants },
     },
-    update: { name: demoGroup.name, currency: demoGroup.currency, currencyCode: demoGroup.currencyCode },
+    update: {
+      name: demoGroup.name,
+      currency: demoGroup.currency,
+      currencyCode: demoGroup.currencyCode,
+    },
   })
 
   for (const participant of participants) {
@@ -34,9 +37,27 @@ async function seedDemo() {
   }
 
   const examples = [
-    { id: 'final-demo-expense-1', title: 'Client dinner', amount: 8400, paidById: participants[0].id, tags: ['Work', 'Client dinner'] },
-    { id: 'final-demo-expense-2', title: 'Museum tickets', amount: 4500, paidById: participants[1].id, tags: ['Trip', 'Weekend'] },
-    { id: 'final-demo-expense-3', title: 'Taxi to hotel', amount: 3200, paidById: participants[2].id, tags: ['Trip'] },
+    {
+      id: 'final-demo-expense-1',
+      title: 'Client dinner',
+      amount: 8400,
+      paidById: participants[0].id,
+      tags: ['Work', 'Client dinner'],
+    },
+    {
+      id: 'final-demo-expense-2',
+      title: 'Museum tickets',
+      amount: 4500,
+      paidById: participants[1].id,
+      tags: ['Trip', 'Weekend'],
+    },
+    {
+      id: 'final-demo-expense-3',
+      title: 'Taxi to hotel',
+      amount: 3200,
+      paidById: participants[2].id,
+      tags: ['Trip'],
+    },
   ]
 
   for (const [index, expense] of examples.entries()) {
@@ -47,7 +68,12 @@ async function seedDemo() {
         groupId: demoGroup.id,
         categoryId: 0,
         expenseDate: new Date(Date.UTC(2026, 10, 20 + index)),
-        paidFor: { create: participants.map(({ id }) => ({ participantId: id, shares: 1 })) },
+        paidFor: {
+          create: participants.map(({ id }) => ({
+            participantId: id,
+            shares: 1,
+          })),
+        },
       },
       update: {
         title: expense.title,

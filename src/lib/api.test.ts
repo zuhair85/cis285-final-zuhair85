@@ -6,7 +6,12 @@ jest.mock('./prisma', () => ({
   prisma: {
     $transaction: jest.fn(),
     activity: { create: jest.fn() },
-    expense: { create: jest.fn(), findMany: jest.fn(), findUnique: jest.fn(), update: jest.fn() },
+    expense: {
+      create: jest.fn(),
+      findMany: jest.fn(),
+      findUnique: jest.fn(),
+      update: jest.fn(),
+    },
     group: { findUnique: jest.fn() },
     recurringExpenseLink: { findMany: jest.fn() },
   },
@@ -348,7 +353,9 @@ describe('updateExpense', () => {
   it('replaces tags when updating an expense', async () => {
     await linkUpdate(formValues({ tags: ['Work', 'Client dinner'] }))
     expect(prisma.expense.update).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ tags: ['Work', 'Client dinner'] }) }),
+      expect.objectContaining({
+        data: expect.objectContaining({ tags: ['Work', 'Client dinner'] }),
+      }),
     )
   })
 

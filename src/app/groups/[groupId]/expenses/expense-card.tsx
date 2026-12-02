@@ -102,9 +102,15 @@ export function ExpenseCard({
           <ActiveUserBalance {...{ groupId, currency, expense }} />
         </div>
         {expense.tags.length > 0 && (
-          <div className="mt-2 flex flex-wrap gap-1" aria-label={t('tagsLabel')}>
+          <div
+            className="mt-2 flex flex-wrap gap-1"
+            aria-label={t('tagsLabel')}
+          >
             {expense.tags.map((tag) => (
-              <span key={tag} className="rounded-md bg-secondary px-1.5 py-0.5 text-xs text-secondary-foreground">
+              <span
+                key={tag}
+                className="rounded-md bg-secondary px-1.5 py-0.5 text-xs text-secondary-foreground"
+              >
                 {tag}
               </span>
             ))}
