@@ -4,6 +4,13 @@ import * as z from 'zod'
 
 export const GROUP_INFORMATION_MAX = 10_000
 export const EXPENSE_NOTES_MAX = 5_000
+export const EXPENSE_TAGS_MAX = 10
+export const EXPENSE_TAG_MAX_LENGTH = 30
+
+export const expenseTagsSchema = z
+  .array(z.string().trim().min(1, 'tagRequired').max(EXPENSE_TAG_MAX_LENGTH, 'tagMax30'))
+  .max(EXPENSE_TAGS_MAX, 'tagsMax10')
+  .transform((tags) => tags.filter((tag, index) => tags.findIndex((other) => other.toLocaleLowerCase() === tag.toLocaleLowerCase()) === index))
 
 export const groupFormSchema = z
   .object({
@@ -149,6 +156,7 @@ export const expenseFormSchema = z
       .max(100)
       .default([]),
     notes: z.string().max(EXPENSE_NOTES_MAX, 'max5000').optional(),
+    tags: expenseTagsSchema.default([]),
     recurrenceRule: z.enum(RecurrenceRule).default('NONE'),
   })
   .superRefine((expense, ctx) => {

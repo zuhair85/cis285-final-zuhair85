@@ -42,6 +42,7 @@ class Expense {
   splitMode: SplitMode = EVENLY
   createdAt: DateTime
   notes: String?
+  tags: String[] = []
   recurrenceRule: RecurrenceRule? = NONE
   recurringExpenseLinkId: String?
 }

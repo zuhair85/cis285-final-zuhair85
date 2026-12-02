@@ -116,3 +116,27 @@ For each AI-assisted implementation session, record:
 - Student review or corrections made.
 - Tests and commands actually executed, with their results.
 - Known limitations or unresolved issues.
+
+## 2026-12-02 — F4 expense tags implementation
+
+**Prompt:** Read `docs/final/feature-plan.md`, inspect its referenced implementation files, implement F4 exactly to the approved design (including 10 tags maximum, 30 characters per tag, and a single exact tag filter combined with existing title/notes search), add tests, run the requested checks, add the idempotent `seed:demo`, and document results. Do not change `.devcontainer/`, commit, or push.
+
+**Implementation:** Added the PostgreSQL `Expense.tags` array and generated/applied migration `20261202070530_add_expense_tags`; added shared Zod trimming, limits, blank rejection, and case-insensitive deduplication; persisted tags through existing create/update flows; selected and filtered tags in expense listing; added localized form/filter/card UI; added the stable-ID demo seed; updated README and the Data Model diagram. No `.devcontainer/` or old migration files were modified.
+
+**Tests and verification actually run at this implementation checkpoint:** `npx prisma migrate dev --name add_expense_tags` succeeded and applied the migration. `npm test -- --runInBand` passed (44 suites, 528 tests), including validation, create/update persistence, display (including an empty tag list), and filtering coverage. `npm run check-types` passed. `npm run lint` exited successfully with warnings (including pre-existing warnings in the expense form and other files). The initial two-run `npm run seed:demo` attempt failed with PostgreSQL P1010; the cause and successful follow-up are recorded in the next entry. Later validation-feedback tests raised the final Jest result to 534 tests, recorded below. No commit or push was performed.
+
+## 2026-12-02 — Demo seed environment loading
+
+Investigation showed the Prisma CLI loads `.env` from `prisma.config.ts`, while the `tsx` seed entry point does not. In a bare Node process, `POSTGRES_PRISMA_URL` was unset. Added `import 'dotenv/config'` at the beginning of `src/scripts/seedDemo.ts`; no database settings, migrations, schema, or application logic were changed.
+
+**Verification:** `npm run check-types` passed. `npm run seed:demo` succeeded twice. A subsequent read-only database check found one `final-demo` group, all three expected distinct participant IDs, all three expected distinct expense IDs, and nine paid-for rows. No reset or deletion was used; no commit or push was performed.
+
+## 2026-12-02 — Tag validation feedback follow-up
+
+The initial form displayed the Tags helper text but did not show item-level validation errors for blank tags or tags longer than 30 characters. The errors were stored at `tags[index]`, while the existing parent-level message handled the 10-tag array limit.
+
+The form now renders `FormMessage` for each `tags[index]` using `FormFieldScope`, retaining the parent-level `FormMessage` for the 10-tag maximum. Three Jest tests were added to `src/components/ui/form.test.tsx` for overlong-tag feedback, blank-tag feedback, and the existing 10-tag limit message.
+
+The student completed browser checks for creating an expense with tags, editing to add a tag, removing a tag, filtering by one exact tag, combining tag filtering with title search, and confirming tags remain separate from the expense category. The student also confirmed that a 31-character tag and a blank tag were rejected with their expected validation messages.
+
+**Verification:** Focused form tests passed (2 suites, 10 tests). Final `npm test` passed (44 suites, 534 tests). `npm run check-types` and `git diff --check` passed. No commit or push has been performed.

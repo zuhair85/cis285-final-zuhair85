@@ -4,7 +4,7 @@
 **Repository:** `zuhair85/cis285-final-zuhair85`  
 **Feature branch:** `feature/zuhair85-final`  
 **Selected feature:** F4 — Expense Tags  
-**Status:** Proposed plan for student review; implementation has not started.
+**Status:** Implemented on `feature/zuhair85-final`; unit and manual verification results are recorded below.
 
 ## 1. Feature summary
 
@@ -20,7 +20,7 @@ The current application architecture is documented in [`design/final/architectur
 
 ### 2.2 Data model diagram explanation
 
-The current Prisma data model is documented in [`design/final/data-model.puml`](../../design/final/data-model.puml), based on `prisma/schema.prisma`. It includes the eight existing models: `Group`, `Participant`, `Category`, `Expense`, `ExpensePaidFor`, `ExpenseDocument`, `RecurringExpenseLink`, and `Activity`, together with the `SplitMode`, `RecurrenceRule`, and `ActivityType` enums. The diagram shows the declared Prisma relations and their multiplicities, including a group's participants and expenses, the expense payer, the `ExpensePaidFor` join model, optional category relation, expense documents, and the recurring-expense link. It also distinguishes scalar identifiers from declared relations: `Activity.participantId` and `Activity.expenseId` are scalar fields without Prisma relations, and `RecurringExpenseLink.groupId` is also a scalar field without a declared Group relation. The existing `Expense.recurringExpenseLinkId` scalar is not the foreign key for the current-frame relation; that relation uses the unique `RecurringExpenseLink.currentFrameExpenseId`. The diagram reflects the starter schema before F4 and does not yet include tags.
+The Prisma data model is documented in [`design/final/data-model.puml`](../../design/final/data-model.puml), based on `prisma/schema.prisma`. It includes the eight models `Group`, `Participant`, `Category`, `Expense`, `ExpensePaidFor`, `ExpenseDocument`, `RecurringExpenseLink`, and `Activity`, together with the `SplitMode`, `RecurrenceRule`, and `ActivityType` enums. The diagram shows the declared Prisma relations and their multiplicities, including a group's participants and expenses, the expense payer, the `ExpensePaidFor` join model, optional category relation, expense documents, and the recurring-expense link. It also distinguishes scalar identifiers from declared relations: `Activity.participantId` and `Activity.expenseId` are scalar fields without Prisma relations, and `RecurringExpenseLink.groupId` is also a scalar field without a declared Group relation. The existing `Expense.recurringExpenseLinkId` scalar is not the foreign key for the current-frame relation; that relation uses the unique `RecurringExpenseLink.currentFrameExpenseId`. The current model includes the F4 `Expense.tags` string array, which defaults to empty.
 
 ### 2.3 Trace of an existing add-expense request
 
@@ -29,8 +29,8 @@ The existing add-expense flow uses the shared expense form and the established t
 1. The user enters expense details in `src/app/groups/[groupId]/expenses/expense-form.tsx`. The shared form uses React Hook Form with `expenseFormSchema` and submits its parsed values through the supplied `onSubmit` callback.
 2. The create-expense caller invokes the groups expense create mutation. The server-side procedure is `src/trpc/routers/groups/expenses/create.procedure.ts`; it validates the request envelope with Zod and validates `expenseFormValues` using the shared `expenseFormSchema` imported from `src/lib/schemas.ts`.
 3. The create procedure calls `createExpense` from `src/lib/api.ts`, passing the validated form values, group ID, optional participant ID, and optional pre-generated expense ID.
-4. `createExpense` checks that the group exists and that the payer and paid-for participants belong to the group. It then calls Prisma's `expense.create` to persist the expense and its related paid-for rows and documents. The Prisma model and database mapping are defined in `prisma/schema.prisma` and the PostgreSQL database.
-5. The procedure returns the created expense ID to the caller. This flow is the existing baseline that F4 will extend; tag input must pass through the same validation and persistence path rather than introducing a separate expense-creation mechanism.
+4. `createExpense` checks that the group exists and that the payer and paid-for participants belong to the group. It then calls Prisma's `expense.create` to persist the expense, its tags, and its related paid-for rows and documents. The Prisma model and database mapping are defined in `prisma/schema.prisma` and the PostgreSQL database.
+5. The procedure returns the created expense ID to the caller. F4 tags use this same validation and persistence path rather than a separate expense-creation mechanism.
 
 The corresponding edit path uses `src/trpc/routers/groups/expenses/update.procedure.ts` and `updateExpense` in `src/lib/api.ts`, with the same shared expense form schema.
 
@@ -38,7 +38,7 @@ The corresponding edit path uses `src/trpc/routers/groups/expenses/update.proced
 
 The starter application is a Next.js App Router application using React, TypeScript, Tailwind/shadcn UI, tRPC, Zod, Prisma 7, and PostgreSQL.
 
-- `prisma/schema.prisma`: defines the existing `Expense` model. It has a single optional/predefined category relation through `categoryId`; it currently has no tags field.
+- `prisma/schema.prisma`: defines the `Expense` model, including the optional/predefined category relation through `categoryId` and the F4 tags array.
 - `src/lib/schemas.ts`: defines `expenseFormSchema`, the shared Zod validation schema used by create and update.
 - `src/app/groups/[groupId]/expenses/expense-form.tsx`: shared create/edit expense form.
 - `src/trpc/routers/groups/expenses/create.procedure.ts` and `update.procedure.ts`: server-side create and update tRPC procedures.
@@ -88,9 +88,9 @@ The group expense list provides a dedicated tag-filter control that accepts one 
 
 ### NFR-001 — Validation, compatibility, and data integrity
 
-Tag input must be validated on the server using the existing Zod/tRPC validation path. The implementation must trim surrounding whitespace, reject blank tag entries, enforce the proposed limits below, and prevent duplicate tags within one expense without regard to letter case. Existing expenses must remain valid and behave as untagged expenses after migration. Tag changes must not alter expense amounts, shares, balances, or category assignments.
+Tag input must be validated on the server using the existing Zod/tRPC validation path. The implementation trims surrounding whitespace, rejects blank tag entries, enforces the limits below, and prevents duplicate tags within one expense without regard to letter case. Existing expenses remain valid and behave as untagged expenses after migration. Tag changes do not alter expense amounts, shares, balances, or category assignments.
 
-**Proposed input limits for implementation:** up to 10 tags per expense; each tag up to 30 characters. These are implementation limits for review, not additional professor-specified requirements.
+**Implemented input limits:** up to 10 tags per expense; each tag up to 30 characters. These are implementation limits, not additional professor-specified requirements.
 
 ## 5. Proposed data and API design
 
@@ -172,9 +172,9 @@ Record the actual results; do not claim a check passed unless it was executed.
 
 ## 8. Required project-level demo setup
 
-The professor's starter README says the final project must define an idempotent `npm run seed:demo` command that creates the demo group with the ID/route `final-demo`. The current `package.json` does not define this script. Implement and verify this requirement as part of project completion, even though it is not part of F4 itself.
+The professor's starter README says the final project must define an idempotent `npm run seed:demo` command that creates the demo group with the ID/route `final-demo`. The script is implemented in `src/scripts/seedDemo.ts` and defined in `package.json`. It succeeded twice; read-only database counts verified one group, three distinct participants, and three distinct expenses.
 
-The seed must be safe to run more than once and must not create duplicate demo groups, participants, or expenses. Confirm that the feature works at `/groups/final-demo` after a fresh Codespace is created from the merged `main` branch.
+The seed uses stable IDs and upserts, so it can be run more than once without creating duplicate demo groups, participants, or expenses. Final verification in a fresh Codespace on merged `main` remains pending the pull request and merge.
 
 ## 9. Out of scope
 
@@ -187,7 +187,7 @@ The seed must be safe to run more than once and must not create duplicate demo g
 
 ## 10. Implementation sequence
 
-1. Review this plan and confirm the proposed tag limits and one-tag filter behavior.
+1. Review the approved tag limits and one-tag filter behavior.
 2. Inspect the remaining relevant create/edit tRPC procedures and nearby Jest test conventions.
 3. Implement the Prisma field and create a new migration.
 4. Implement schema validation, create/update persistence, and list retrieval/filtering.
@@ -205,3 +205,29 @@ The seed must be safe to run more than once and must not create duplicate demo g
 - Do not implement before the student has reviewed and approved this plan.
 - Preserve existing expense behavior and the original starter architecture wherever practical.
 - The final fresh-Codespace check on merged `main` is essential to the professor's grading requirements.
+
+## 12. Implementation
+
+Implemented tags as a default-empty PostgreSQL `String[]`; create/edit validation trims tags, rejects blank or overlong values, limits input to 10 tags, and removes case-insensitive duplicates. Expense cards display tags. The group list supports a trimmed, exact one-tag filter alongside title/notes search, with the existing group scope and infinite-query key. Added a repeatable `seed:demo` command for `final-demo`. A follow-up added visible messages for item-level blank and overlong tag errors while retaining the parent-level 10-tag message.
+
+### Test results
+
+| Requirement | Type | Verification | Outcome |
+|---|---|---|---|
+| FR-001 — Create an expense with tags; keep tags separate from category | Unit, Manual | Unit: `createExpense tags`; Manual: created a tagged expense and confirmed category remained separate | Pass |
+| FR-002 — Add and remove tags while editing | Unit, Manual | Unit: `updateExpense` replacement and empty-list tests; Manual: edited an expense to add and remove a tag | Pass |
+| FR-003 — Display tags and keep untagged expenses usable | Unit | `ExpenseCard tags` tests for tagged and empty tag lists | Pass |
+| FR-004 — Filter by one exact tag and combine with title search | Unit, Manual | Unit: `getGroupExpenses` checks exact tag, group scope, title/notes search; Manual: filtered by one exact tag and combined it with title search | Pass |
+| NFR-001 — Reject blank tags and tags over 30 characters | Unit, Manual | Unit: `expenseTagsSchema`; Manual: a 31-character tag and blank tag were rejected with the expected messages | Pass |
+| NFR-001 — Enforce the 10-tag maximum and case-insensitive deduplication | Unit | `expenseTagsSchema` maximum, trimming, and deduplication tests | Pass; no manual test of more than 10 tags is claimed |
+| Prisma migration | Check | `npx prisma migrate dev --name add_expense_tags` | Pass; migration applied |
+| Complete Jest suite | Unit | `npm test` | Pass: 44 suites, 534 tests |
+| TypeScript | Check | `npm run check-types` | Pass |
+| Lint | Check | `npm run lint` | Exited successfully with warnings; no errors |
+| Diff formatting | Check | `git diff --check` | Pass |
+| Seed environment loading | Check | `npm run check-types` after adding `import 'dotenv/config'` to `src/scripts/seedDemo.ts` | Pass |
+| Demo seed repeatability | Check | `npm run seed:demo` twice, followed by read-only database counts | Pass: 1 group, 3 distinct participants, 3 distinct expenses, 9 paid-for rows |
+
+The reported FR-004 browser checks cover exact-tag filtering and combining it with title search. A separate manual check of clearing the tag filter was not reported and is not claimed here.
+
+**Pending final verification:** Create a fresh Codespace on the merged `main` branch, confirm setup completes, start the application, and verify that `/groups/final-demo` loads with the F4 expense-tags feature.

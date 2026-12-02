@@ -32,6 +32,10 @@
     "exportJson": "Export to JSON",
     "exportCsv": "Export to CSV",
     "searchPlaceholder": "Search for an expense…",
+    "tagFilterLabel": "Filter by one tag",
+    "tagFilterPlaceholder": "Filter by one tag",
+    "clearTagFilter": "Clear tag filter",
+    "noMatchingExpenses": "No expenses match these filters.",
     "ActiveUserModal": {
       "title": "Who are you?",
       "description": "Tell us which participant you are to let us customize how the information is displayed.",
@@ -54,7 +58,8 @@
     "everyone": "everyone",
     "receivedBy": "Received by <strong>{paidBy}</strong> for <paidFor></paidFor>",
     "yourBalance": "Your balance:",
-    "notInvolved": "You are not involved"
+    "notInvolved": "You are not involved",
+    "tagsLabel": "Expense tags"
   },
   "Groups": {
     "myGroups": "My groups",
@@ -283,6 +288,11 @@
     "notesField": {
       "label": "Notes"
     },
+    "tagsField": {
+      "label": "Tags",
+      "placeholder": "Trip, Work, Client dinner",
+      "description": "Separate tags with commas. Up to 10 tags, 30 characters each."
+    },
     "selectNone": "Select none",
     "selectAll": "Select all",
     "shares": "share(s)",
@@ -494,6 +504,9 @@
     "max200": "Enter at most 200 characters.",
     "max5000": "Enter at most 5,000 characters.",
     "max10000": "Enter at most 10,000 characters.",
+    "tagRequired": "Tags cannot be blank.",
+    "tagMax30": "Enter at most 30 characters per tag.",
+    "tagsMax10": "Enter at most 10 tags.",
     "duplicateParticipantName": "Another participant already has this name.",
     "titleRequired": "Please enter a title.",
     "invalidNumber": "Invalid number.",

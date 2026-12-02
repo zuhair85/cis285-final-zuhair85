@@ -1,4 +1,25 @@
-import { expenseFormSchema } from './schemas'
+import { expenseFormSchema, expenseTagsSchema } from './schemas'
+
+describe('expenseTagsSchema', () => {
+  it('trims values and removes case-insensitive duplicates', () => {
+    expect(expenseTagsSchema.parse([' Trip ', 'Work', 'trip'])).toEqual([
+      'Trip',
+      'Work',
+    ])
+  })
+
+  it('rejects blank and overlong tags', () => {
+    expect(expenseTagsSchema.safeParse(['  ']).success).toBe(false)
+    expect(expenseTagsSchema.safeParse(['x'.repeat(31)]).success).toBe(false)
+  })
+
+  it('enforces the maximum of ten tags', () => {
+    expect(
+      expenseTagsSchema.safeParse(Array.from({ length: 11 }, (_, i) => `tag${i}`))
+        .success,
+    ).toBe(false)
+  })
+})
 
 function byAmountExpense(amount: string, shares: string[]) {
   return {
